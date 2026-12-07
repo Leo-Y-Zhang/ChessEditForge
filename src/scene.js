@@ -147,7 +147,7 @@ function activeBadges(cfg, t) {
 }
 
 function computeCamera(t, cfg, theme) {
-  const lo = board.layout(theme);
+  const lo = board.layout(theme, undefined, cfg.flip);
   const focus = board.centerOf(lo, cfg.focusSq);
   const cx = theme.W / 2, cy = lo.by + lo.size / 2;
   const push = smooth(t, cfg.tensionStart, cfg.dropAt);
@@ -235,7 +235,7 @@ function drawFrame(ctx, t, deps) {
     ctx.save();
     ctx.globalAlpha = op;
     board.drawBoard(ctx, bs.position, theme, {
-      camera: cam, move: bs.move, highlight: bs.highlight,
+      layout: board.layout(theme, undefined, cfg.flip), camera: cam, move: bs.move, highlight: bs.highlight,
       glowSq: bs.glowSq, endAnim: bs.endAnim, badges: activeBadges(cfg, t),
     });
     ctx.restore();

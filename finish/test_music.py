@@ -273,3 +273,45 @@ def test_music_cli_rejects_truncated_json_before_creating_outputs(tmp_path, monk
     with pytest.raises(json.JSONDecodeError):
         music.main()
     assert not out.exists()
+
+
+def test_move_cue_adds_a_piece_landing_at_the_cue():
+    cues = ENTRIES[0]['cues']
+    times = {cue['kind']: cue['t'] for cue in cues}
+    t = round((times['REVEAL'] + times['TENSION']) / 2, 2)
+    a = render(cues + [{'t': t, 'kind': 'MOVE', 'text': ''}], 'phonk', 91, SR)
+    b = render(cues, 'phonk', 91, SR)
+    a = window(a, t, t + .04).astype(float).ravel()
+    b = window(b, t, t + .04).astype(float).ravel()
+    fitted = np.dot(a, b) / max(np.dot(b, b), 1e-12)
+    assert rms(a - fitted * b) > .0001
+
+
+def test_move_cues_leave_the_rest_of_the_score_unchanged():
+    cues = ENTRIES[0]['cues']
+    times = {cue['kind']: cue['t'] for cue in cues}
+    t = round((times['REVEAL'] + times['TENSION']) / 2, 2)
+    a = render(cues + [{'t': t, 'kind': 'MOVE', 'text': ''}], 'phonk', 91, SR)
+    b = render(cues, 'phonk', 91, SR)
+    # the piece sound has its own noise source, so every other event is identical
+    # before the cue (the master gain is solved on the drop, which the cue precedes)
+    assert np.allclose(window(a, 0, t - .2), window(b, 0, t - .2), rtol=0, atol=1e-9)
+
+
+@pytest.mark.parametrize('style', STYLES)
+def test_the_riff_plays_from_the_first_frame_before_the_board_appears(style):
+    # no dead air while the intro card holds: the melody starts alone, the beat joins at REVEAL
+    cues = [cue for cue in ENTRIES[0]['cues'] if cue['kind'] != 'HOOK']
+    times = {cue['kind']: cue['t'] for cue in cues}
+    audio = render(cues, style, 5, SR)
+    drop = rms(window(audio, times['DROP'], times['OUTRO']))
+    assert rms(window(audio, .05, times['REVEAL'] - .05)) > drop * 10 ** (-14 / 20)
+
+
+def test_the_beat_takes_over_from_the_intro_riff_without_a_dip():
+    cues = [cue for cue in ENTRIES[0]['cues'] if cue['kind'] != 'HOOK']
+    times = {cue['kind']: cue['t'] for cue in cues}
+    audio = render(cues, 'phonk', 5, SR)
+    before = rms(window(audio, times['REVEAL'] - .9, times['REVEAL']))
+    after = rms(window(audio, times['REVEAL'], times['REVEAL'] + .9))
+    assert after > before * 10 ** (-3 / 20)

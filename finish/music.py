@@ -18,7 +18,7 @@ import numpy as np
 STYLES = ("phonk", "cinematic", "playful")
 PEAK = 10 ** (-1.0 / 20)
 KINDS = {"HOOK", "REVEAL", "BEAT", "BADGE", "BRIDGE", "TENSION", "DROP",
-         "FINAL", "FINISH", "OUTRO", "END"}
+         "FINAL", "FINISH", "OUTRO", "END", "MOVE"}
 
 
 def style_for(vibe: str) -> str:
@@ -201,7 +201,22 @@ def render(cues: list[dict], style: str, seed: int, sr: int = 48000) -> np.ndarr
         noise = _filter(rng.standard_normal(len(t)), sr, 2100) * np.exp(-t / .075)
         return (boom + .65 * noise) * _envelope(t, 1.2, .0005)
 
-    kick, boom = drum(), impact()
+    def piece():
+        """A weighted piece landing on wood: a bright click, a short body tone and a low thud.
+
+        It draws on its own generator so adding MOVE cues leaves every other event intact.
+        """
+        own = np.random.default_rng([seed, 64])
+        t = clock(.09)
+        noise = own.standard_normal(len(t))
+        click = (noise - _filter(noise, sr, min(2500, sr * .3))) * np.exp(-t / .004)
+        body = (np.sin(2 * np.pi * 1150 * t) + .5 * np.sin(2 * np.pi * 1730 * t)) * np.exp(-t / .018)
+        thud = np.sin(2 * np.pi * 160 * t) * np.exp(-t / .03)
+        sound = (.55 * click + .6 * body + .7 * thud) * np.minimum(t / .0004, 1)
+        sound *= np.minimum((t[-1] - t) / .008, 1)
+        return sound / np.max(np.abs(sound))
+
+    kick, boom, clack = drum(), impact(), piece()
     t = clock(.22)
     noise = rng.standard_normal(len(t))
     bright = noise - _filter(noise, sr, 1800)
@@ -227,20 +242,39 @@ def render(cues: list[dict], style: str, seed: int, sr: int = 48000) -> np.ndarr
         pad *= np.clip((pt - reveal) / .5, 0, 1)
         add(pad, 0, .19, .5)
 
+    def cowbell(freq):
+        ct = clock(.23)
+        # Tune the nominal 540/800 Hz pair to the bass's selected key.
+        ratio = freq * 2 / 540
+        bell = _osc(540 * ratio, ct, sr, True) + .65 * _osc(800 * ratio, ct, sr, True)
+        bell = _filter(bell, sr, 3400) - _filter(bell, sr, 420)
+        return bell * _envelope(ct, .065, .001)
+
     # Every beat and subdivision is derived directly from DROP, avoiding drift.
-    first = math.ceil((reveal - drop) / beat - 1e-9)
+    first = math.ceil(-drop / beat - 1e-9)
     last = math.ceil((times["END"] - drop) / beat)
     for index in range(first, last):
         when = drop + index * beat
+        degree = scale[riff[index % len(riff)]]
+        freq = 440 * 2 ** ((root + 24 + degree - 69) / 12)
         if when < reveal - 1e-8:
+            # The intro card: the riff alone from the first frame; the beat joins at REVEAL.
+            pan = .35 + .3 * (index % 2)
+            if style == "phonk":
+                add(cowbell(freq), when, 1.1, pan)
+                if index % 2 == 0:
+                    bt = clock(beat * 1.6)
+                    root_freq = 440 * 2 ** ((root - 69) / 12)
+                    add(np.tanh(2 * np.sin(2 * np.pi * root_freq * bt)) * _envelope(bt, beat, .004), when, .5)
+            else:
+                playful = style == "playful"
+                add(_pluck(freq if playful else freq / 2, beat * .7, sr, rng), when, 1.6 if playful else 2.8, pan)
             continue
         full = when >= drop - 1e-8
         progress = np.clip((when - reveal) / (tension - reveal), 0, 1)
         gain = 1. if full else .35 + .5 * progress
-        degree = scale[riff[index % len(riff)]]
         bass_degree = 0 if (index // 4) % 4 != 2 else scale[3]
         bass_freq = 440 * 2 ** ((root + bass_degree - 69) / 12)
-        freq = 440 * 2 ** ((root + 24 + degree - 69) / 12)
         if style == "phonk":
             bt = clock(beat * .95)
             # Integrated exponential pitch bend supplies the 808 attack/glide.
@@ -248,13 +282,9 @@ def render(cues: list[dict], style: str, seed: int, sr: int = 48000) -> np.ndarr
             phase = 2 * np.pi * (bass_freq * bt + bend * .06 * (1 - np.exp(-bt / .06)))
             bass = np.tanh(2.5 * np.sin(phase)) * _envelope(bt, beat * .7, .003)
             add(bass, when, .62 * gain)
-            ct = clock(.23)
-            # Tune the nominal 540/800 Hz pair to the bass's selected key.
-            ratio = freq * 2 / 540
-            bell = _osc(540 * ratio, ct, sr, True) + .65 * _osc(800 * ratio, ct, sr, True)
-            bell = _filter(bell, sr, 3400) - _filter(bell, sr, 420)
-            bell *= _envelope(ct, .065, .001)
-            add(bell, when, .19 * gain, .35 + .3 * (index % 2))
+            # the intro riff hands over to the beat across the build instead of dropping away
+            handover = 0. if full else 1.1 * (1 - progress) ** 2
+            add(cowbell(freq), when, max(.19 * gain, handover), .35 + .3 * (index % 2))
             add(kick, when, .9 * gain)
             if index % 4 in (1, 3) and (full or progress > .2):
                 add(clap, when, .30 * gain, .55)
@@ -295,6 +325,9 @@ def render(cues: list[dict], style: str, seed: int, sr: int = 48000) -> np.ndarr
             add(tick, when, .18, .65)
         elif kind == "FINAL":
             add(wood if style == "playful" else kick, when, .5)
+            add(clack, when, .5)
+        elif kind == "MOVE":
+            add(clack, when, .38)
         elif kind == "BRIDGE":
             duration = min(1.6, max(.05, tension - when))
             st = clock(duration)

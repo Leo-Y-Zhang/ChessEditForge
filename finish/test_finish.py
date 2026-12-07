@@ -325,3 +325,23 @@ def test_gather_ignores_truncated_cut_rows_and_timeline_rejects_missing_end(game
     assert len(cues) == 4
     with pytest.raises(ValueError, match='are required'):
         _timeline(cues)
+
+
+def test_voice_track_drops_the_spoken_follow_prompt_before_speeding_up():
+    # the outro always shows "follow for more" on screen, so the payoff line keeps its natural pace
+    calls = []
+
+    def create(text, **kwargs):
+        calls.append((text, kwargs['speed']))
+        return np.full(round(len(text) * .06 / kwargs['speed'] * VOICE_SR), .25, dtype=np.float32), VOICE_SR
+
+    full = 'Bobby Fischer. 64 years. 64 squares. Follow for more.'
+    short = 'Bobby Fischer. 64 years. 64 squares.'
+    # 2.47s of room: the full line (3.18s) is too long, the line without the prompt (2.16s) fits
+    track, placed = finishing.voice_track({'narration': [{'t': .1, 'text': full}]}, SimpleNamespace(create=create), 'test', 3.)
+    assert calls[-1] == (short, 1.)
+    assert placed[0][0]['text'] == short and placed[0][3] == 1.
+    # still too long without the prompt: then, and only then, speed up
+    calls.clear()
+    finishing.voice_track({'narration': [{'t': .1, 'text': full}]}, SimpleNamespace(create=create), 'test', 2.)
+    assert calls[-1][0] == short and calls[-1][1] > 1.

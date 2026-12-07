@@ -1,6 +1,18 @@
 # SESSION HANDOFF — ChessEditForge
 
-_Last updated: 2026-10-24_
+_Last updated: 2026-12-07_
+
+## 2026-12-07: Day 31 (Bobby Fischer), piece sounds, flip, intro audio
+- `fischer` edit: a character edit over Byrne–Fischer 1956 with `def.flip` (Black
+  at the bottom), so the c1 mate lands at the top of the frame.
+- `def.flip` runs storyboard -> scene -> `board.layout(theme, size, flip)`; one
+  `cellOf()` maps every square, and flipped boards draw far pieces first.
+- The fact kicker and "follow for more" now sit under the headline, above the
+  board (they collided with the 3D board's near ranks and the app overlay).
+- Score: a MOVE cue per piece landing (a wooden clack on its own generator), a
+  HOOK on the cold-open flash, the riff from the first frame handing over to the
+  beat across the build, and a crowded outro drops its spoken follow prompt
+  before any speed-up.
 
 ## 2026-10-24: 3D-style board, narration and beat cuts
 - `src/board.js` draws the board through a pinhole camera (tilted squares,
