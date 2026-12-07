@@ -19,7 +19,7 @@ CHESS_EDITS_DIR=./out node batch.js fools    # somewhere else, one edit
 
 Rendering is the expensive part, and it is strictly sequential: **one render
 process at a time**, because two 1440x2560 renders in parallel get OS-killed.
-The catalogue is 30 edits of 18–29s each — 45,280 frames — so an argument-less
+The catalogue is 31 edits of 18–30s each — 47,060 frames — so an argument-less
 `node batch.js` is a job to leave running for hours. Start with a single id.
 Peak resident memory is measured in gigabytes and is not really about the
 output size: a quarter-scale render still peaked near 3.5GB here, so
@@ -100,7 +100,7 @@ renders five still frames for a quick look without encoding a video.
 the Sound → line its drop up per the sync note. Silent by design (ride
 trending audio; better for reach).
 
-## The catalogue (30 edits — Days 01–30, a full month)
+## The catalogue (31 edits — Days 01–31)
 
 Magnus Carlsen · The Immortal Game · The Opera Game · The Evergreen Game · The
 Peruvian Immortal · Réti's Mate · The King Hunt (Lasker–Thomas) · Scholar's Mate ·
@@ -111,8 +111,9 @@ Morphy vs Bird · Greco c.1620 · Anand's Immortal · Kasparov's Immortal (vs To
 Wei Yi's Immortal · The Double Bishop Sac (Lasker–Bauer) · The Shilling Trap ·
 Nezhmetdinov's Immortal · Deep Blue 1997 (the machine beats Kasparov) · The King
 Walk (Short–Timman) · The Immortal Zugzwang (Sämisch–Nimzowitsch) · Shirov's Bh3
-(vs Topalov) · Gukesh, WCC 2024 (the youngest world champion). Each is one entry
-in `src/edits.js`.
+(vs Topalov) · Gukesh, WCC 2024 (the youngest world champion) · Bobby Fischer (a
+character edit over the Game of the Century, seen from his side of the board).
+Each is one entry in `src/edits.js`.
 
 ## Every edit has
 
@@ -130,7 +131,9 @@ in `src/edits.js`.
    and refuses an illegal move, a missing or wrong `x`, or a `+`/`#` that does not
    match the board; `npm test` asserts it reaches the real mate).
 2. one entry in `src/edits.js` — theme + game + a compact `def` (intro, montage/drop
-   ply windows, badges, copy) + `audio` + `caption`.
+   ply windows, badges, copy) + `audio` + `caption`. `def.flip: true` shows the
+   board from Black's side (for an edit about the player of Black, or a mate on
+   White's back rank that would otherwise sit under the app's caption overlay).
 3. `node render.js --edit=<id> --keyframes` — a full render into `dist/` that
    also drops stills in `dist/keyframes-<id>/` to eyeball — then `node batch.js <id>`.
 

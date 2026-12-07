@@ -117,6 +117,8 @@ function makeStoryboard(def) {
     vignetteBase: 0.62, grainAmount: 0.06,
     // 3D-style board angle (see computeCamera); def.tilt3d = false keeps the flat board
     tilt3d: def.tilt3d === false ? null : Object.assign({}, def.tilt3d),
+    // def.flip shows the board from Black's side (for an edit about the player of Black)
+    flip: !!def.flip,
     badges: [], impacts: [],
   };
   if (bridge) {
@@ -195,14 +197,14 @@ function makeStoryboard(def) {
   const endWord = def.drop.endWord || 'CHECKMATE';
   push({ style: 'checkmate', text: endWord, y: 372, size: endWord.length > 9 ? 132 : 150, start: r2(dropAt + dropDur - 0.1), end: r2(mateRevealEnd - 0.05), inDur: 0.25, outDur: 0.45 });
   if (def.finishKicker) push({ style: 'kicker', text: def.finishKicker, y: 545, size: 36, color: 'rgba(255,255,255,0.85)', start: r2(dropAt + dropDur + 0.3), end: r2(mateRevealEnd - 0.1), inDur: 0.5, outDur: 0.5 });
-  if (def.factKicker) push({ style: 'kicker', text: def.factKicker, y: 1665, size: 33, color: 'rgba(255,255,255,0.8)', start: r2(dropAt + dropDur + 0.5), end: r2(mateRevealEnd - 0.1), inDur: 0.5, outDur: 0.5 });
+  if (def.factKicker) push({ style: 'kicker', text: def.factKicker, y: 606, size: 33, color: 'rgba(255,255,255,0.8)', start: r2(dropAt + dropDur + 0.5), end: r2(mateRevealEnd - 0.1), inDur: 0.5, outDur: 0.5 });
 
   // ---- OUTRO (a full OUTRO_SPAN of unhurried hold; nothing pops off early) ----
   const O = def.outro || {};
   push({ style: 'name', text: O.title || '', y: 292, size: 104, start: r2(outroStart + 0.15), end: r2(D - 0.45), inDur: 0.5, outDur: 0.75 });
   if (O.tag) push({ style: 'tag', text: O.tag, y: 470, size: 50, start: r2(outroStart + 0.75), end: r2(D - 0.45), inDur: 0.6, outDur: 0.75 });
   // no ♟ glyph here: the render fonts have no pawn and draw a tofu box
-  push({ style: 'kicker', text: 'follow for more', y: 1604, size: 42, color: 'rgba(255,255,255,0.85)', start: r2(outroStart + 1.25), end: r2(D - 0.12), inDur: 0.6, outDur: 0.8 });
+  push({ style: 'kicker', text: 'follow for more', y: 560, size: 42, color: 'rgba(255,255,255,0.85)', start: r2(outroStart + 1.25), end: r2(D - 0.12), inDur: 0.6, outDur: 0.8 });
 
   return { cfg, captions: caps, def };
 }

@@ -102,3 +102,26 @@ test('batch writes narration.txt and cuts.txt into every Day folder, brand-free'
     fs.rmSync(out, { recursive: true, force: true });
   }
 });
+
+test('cuts put a MOVE on every montage and finish move as its piece lands', () => {
+  const r2 = (x) => Math.round(x * 100) / 100;
+  for (const [id, edit] of Object.entries(EDITS)) {
+    const { cfg } = storygen.makeStoryboard(edit.def);
+    const got = S.cuts(edit).filter((c) => c.kind === 'MOVE').map((c) => c.at);
+    // montage moves land at 58% of their slot (engine.plyAt), finish moves at 55%
+    // (scene.js); the last finish move is the FINAL cue, so it is not repeated
+    const want = [
+      ...cfg.flurrySchedule.map((s) => r2(s.start + 0.58 * (s.end - s.start))),
+      ...cfg.dropSchedule.slice(0, -1).map((s) => r2(s.start + 0.55 * (s.end - s.start))),
+    ];
+    assert.deepEqual(got, want, id);
+  }
+});
+
+test('the cold-open flash is a HOOK cut, so the sound hits on the first frame', () => {
+  for (const [id, edit] of Object.entries(EDITS)) {
+    const { cfg } = storygen.makeStoryboard(edit.def);
+    const hooks = S.cuts(edit).filter((c) => c.kind === 'HOOK').map((c) => c.at);
+    assert.equal(hooks[0], cfg.impacts[0].at, id);
+  }
+});

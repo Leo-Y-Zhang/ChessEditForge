@@ -758,4 +758,32 @@ module.exports = {
       outro: { title: 'GUKESH', tag: 'he dreamed it for ten years.' },
     },
   },
+
+  // the character edit: his record over the game he played at 13, and the 64 payoff
+  fischer: {
+    out: 'bobby-fischer.mp4', html: 'fischer-edit.html', title: 'BOBBY FISCHER', theme: 'theme_crimson', game: 'game_century',
+    audio: {
+      vibe: 'cold-war villain phonk — one man against the Soviet machine',
+      sound: 'RAPTURE — INTERWORLD',
+      search: 'rapture interworld',
+      backup: 'Sleepwalker — akiaura',
+      backupSearch: 'sleepwalker akiaura',
+      sync: 'hit the drop on 40…Nc3+ and land the bass on 41…Rc2#',
+    },
+    caption: 'American champion at 14. Grandmaster at 15. World champion in 1972. He lived 64 years: one for every square on the board. ♟️ #chess #chesstok #bobbyfischer #gameofthecentury #fischer',
+    def: {
+      coldPiece: 'K', accent: '#e8c24a', duration: 21, flip: true,
+      intro: { mode: 'concept', kicker: '1943 – 2008', line1: 'BOBBY', line2: 'FISCHER', note: 'one man vs the Soviet machine.' },
+      context: 'Byrne – Fischer  ·  1956',
+      montage: { fromPly: 24, toPly: 45, keyPlies: [34, 35, 39] },
+      bridgeLine: 'then he hunted the king…',
+      beats: ['American champion at 14.', 'grandmaster at 15.', '11 games. 11 wins.', 'world champion. 1972.'],
+      tension: 'he was 13.',
+      drop: { fromPly: 79, toPly: 81, line: 'no escape.', mateKingSq: 'c1', glowSq: 'c2', focusSq: 'c2' },
+      // the !! leaves as the bishop does (18…Bxc4+ lifts it off e6 0.72s after it lands)
+      badges: [{ ply: 33, sq: 'e6', type: 'brilliant', dur: 0.8 }, { ply: 81, sq: 'c2', type: 'mate' }],
+      finishKicker: 'the final blow: rook to c2', factKicker: 'the Game of the Century · 1956',
+      outro: { title: 'BOBBY FISCHER', tag: '64 years. 64 squares.' },
+    },
+  },
 };

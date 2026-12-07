@@ -61,3 +61,65 @@ test('the camera angle sweeps down at the reveal, and def.tilt3d = false keeps t
   assert.equal(flat.tilt3d, null);
   assert.equal(scene.computeCamera(cfg.dropAt, flat, theme).tilt, 0);
 });
+
+// def.flip: the board seen from Black's side (rank 1 at the top, the h-file on the left)
+test('a flipped layout puts every square where its mirror square was', () => {
+  const flipped = board.layout(theme, undefined, true);
+  const same = (a, b, msg) => { near(a.x, b.x, `${msg} x`); near(a.y, b.y, `${msg} y`); };
+  same(board.centerOf(flipped, 'a1'), board.centerOf(lo, 'h8'), 'a1 where h8 was');
+  same(board.centerOf(flipped, 'h8'), board.centerOf(lo, 'a1'), 'h8 where a1 was');
+  same(board.centerOf(flipped, 'c2'), board.centerOf(lo, 'f7'), 'c2 where f7 was');
+  assert.equal(lo.flip, false, 'White stays at the bottom by default');
+});
+
+test('def.flip reaches the storyboard, and only when asked for', () => {
+  const def = Object.assign({}, EDITS.century.def, { flip: true });
+  assert.equal(storygen.makeStoryboard(def).cfg.flip, true);
+  assert.equal(storygen.makeStoryboard(EDITS.century.def).cfg.flip, false);
+});
+
+test('a flipped 3D board draws far pieces first, so near pieces overlap far ones', () => {
+  const pieces = require('../src/pieces.js');
+  const chess = require('../src/chess.js');
+  const grad = { addColorStop() {} };
+  const ctx = new Proxy({}, { get: (t, k) => (k in t ? t[k] : () => grad), set: (t, k, v) => { t[k] = v; return true; } });
+  const real = pieces.drawPiece;
+  for (const flip of [false, true]) {
+    const ys = [];
+    pieces.drawPiece = (c, type, white, x, y) => ys.push(y);
+    try {
+      board.drawBoard(ctx, chess.startPosition(), theme,
+        { layout: board.layout(theme, undefined, flip), camera: { zoom: 1, tilt: 0.5 } });
+    } finally { pieces.drawPiece = real; }
+    assert.equal(ys.length, 32, 'every piece drawn');
+    assert.deepEqual(ys, ys.slice().sort((a, b) => a - b), `flip=${flip}: drawn top of the screen first`);
+  }
+});
+
+test('the scene draws the board flipped for a def.flip edit', () => {
+  const chess = require('../src/chess.js');
+  const game = require('../src/game_century.js');
+  const story = storygen.makeStoryboard(Object.assign({}, EDITS.century.def, { flip: true }));
+  const { positions, moves } = chess.replay(game.san);
+  const real = board.drawBoard;
+  let seen = null;
+  board.drawBoard = (c, pos, th, opts) => { seen = opts.layout; };
+  const grad = { addColorStop() {} };
+  const ctx = new Proxy({}, { get: (t, k) => (k in t ? t[k] : () => grad), set: (t, k, v) => { t[k] = v; return true; } });
+  try {
+    scene.drawFrame(ctx, story.cfg.dropAt, { theme, story, positions, moves, noise: null, brand: { name: 'X', handle: '@x' } });
+  } catch (e) { /* only the board call matters here */ } finally { board.drawBoard = real; }
+  assert.ok(seen && seen.flip === true, 'the scene hands drawBoard a flipped layout');
+});
+
+test('from the mate reveal on, every caption sits above the board, clear of pieces and app overlays', () => {
+  // the board's far edge at the reveal's top camera angle (0.3), frame included
+  const top = board.project(lo, 0.3, lo.bx, lo.by - 22).y;
+  for (const [id, edit] of Object.entries(EDITS)) {
+    const { cfg, captions } = storygen.makeStoryboard(edit.def);
+    for (const c of captions) {
+      if (c.start < cfg.mateRevealStart - 0.5) continue;
+      assert.ok(c.y + c.size * 0.5 < top, `${id}: "${c.text}" at y=${c.y} reaches the board (top ${top.toFixed(0)})`);
+    }
+  }
+});

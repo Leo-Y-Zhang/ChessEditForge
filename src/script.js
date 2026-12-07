@@ -118,6 +118,8 @@ function cuts(edit) {
   const { cfg, captions, def } = storygen.makeStoryboard(edit.def);
   const out = [];
   const add = (at, kind, note) => out.push({ at: r2(at), kind, note });
+  // the cold-open flash is the first hit, so the sound lands on the first frame
+  if (cfg.impacts && cfg.impacts.length) add(cfg.impacts[0].at, 'HOOK', 'the cold open flash');
   const names = captions.filter((c) => c.style === 'name' && c.start < cfg.boardFadeStart);
   names.forEach((c) => add(c.start, 'HOOK', `"${c.text}" slams in`));
   add(cfg.boardFadeStart, 'REVEAL', 'the board appears');
@@ -127,6 +129,11 @@ function cuts(edit) {
     else if (c.text === def.tension) add(c.start, 'TENSION', `"${c.text}"`);
   }
   for (const b of cfg.badges) add(b.at, 'BADGE', `${b.type} on ${b.sq}`);
+  // each piece landing: montage moves land at 58% of their slot (engine.plyAt),
+  // finish moves at 55% (scene.js); the last finish move is the FINAL cue below
+  const glide = cfg.montageGlide != null ? cfg.montageGlide : 0.58;
+  for (const s of cfg.flurrySchedule) add(s.start + glide * (s.end - s.start), 'MOVE', 'a piece lands');
+  for (const s of cfg.dropSchedule.slice(0, -1)) add(s.start + 0.55 * (s.end - s.start), 'MOVE', 'a piece lands');
   if (cfg.bridgeStart != null) add(cfg.bridgeStart, 'BRIDGE', 'fast-forward');
   add(cfg.dropAt, 'DROP', "the sound's drop goes here");
   const last = cfg.dropSchedule[cfg.dropSchedule.length - 1];

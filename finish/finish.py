@@ -55,18 +55,29 @@ def on_screen(edit, t, sentence):
     return sum(w in shown for w in want) / len(want) >= 0.75
 
 
+FOLLOW = " Follow for more."
+
+
 def voice_track(edit, kokoro, voice, end):
-    """The narration placed at its times, each line sped up only if it would run into the next."""
+    """The narration placed at its times, each line sped up only if it would run into the next.
+
+    A crowded outro first drops its spoken follow prompt (the outro shows it on screen),
+    so the payoff line keeps its natural pace; speeding up is the fallback.
+    """
     track = np.zeros(int(end * VOICE_SR) + VOICE_SR, dtype=np.float32)
     lines = edit["narration"]
     placed = []
     for i, line in enumerate(lines):
         room = (lines[i + 1]["t"] if i + 1 < len(lines) else end - 0.35) - line["t"] - 0.08
-        speed = 1.0
-        audio = trim(kokoro.create(line["text"], voice=voice, speed=speed, lang="en-us")[0])
+        speed, text = 1.0, line["text"]
+        audio = trim(kokoro.create(text, voice=voice, speed=speed, lang="en-us")[0])
+        if len(audio) / VOICE_SR > room and text.endswith(FOLLOW):
+            text = text[: -len(FOLLOW)]
+            line = dict(line, text=text)
+            audio = trim(kokoro.create(text, voice=voice, speed=speed, lang="en-us")[0])
         if len(audio) / VOICE_SR > room:
             speed = min(1.35, len(audio) / VOICE_SR / room * 1.02)
-            audio = trim(kokoro.create(line["text"], voice=voice, speed=speed, lang="en-us")[0])
+            audio = trim(kokoro.create(text, voice=voice, speed=speed, lang="en-us")[0])
         start = int(line["t"] * VOICE_SR)
         audio = audio[: max(len(track) - start, 0)]
         track[start:start + len(audio)] += audio

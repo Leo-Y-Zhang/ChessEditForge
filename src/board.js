@@ -7,9 +7,15 @@
 const _pieces = (typeof require !== 'undefined') ? require('./pieces.js')
   : (typeof window !== 'undefined' ? window.CEF.pieces : globalThis.CEF.pieces);
 
-function layout(theme, size) {
+function layout(theme, size, flip) {
   const s = size || 1010;                 // bigger board -> clearer, bigger pieces
-  return { bx: (theme.W - s) / 2, by: 604, size: s, cs: s / 8 };
+  return { bx: (theme.W - s) / 2, by: 604, size: s, cs: s / 8, flip: !!flip };
+}
+
+// the on-screen cell of a square: White at the bottom, or Black at the bottom when lo.flip
+function cellOf(lo, sqName) {
+  const file = sqName.charCodeAt(0) - 97, row = 8 - Number(sqName[1]);
+  return lo.flip ? { file: 7 - file, row: 7 - row } : { file, row };
 }
 
 // chess.com-style move-quality badges (Brilliant, Great, Blunder, ...)
@@ -25,8 +31,7 @@ const BADGE = {
 
 function drawBadge(ctx, lo, sqName, type, scale) {
   const b = BADGE[type] || BADGE.brilliant;
-  const file = sqName.charCodeAt(0) - 97;
-  const row = 8 - Number(sqName[1]);
+  const { file, row } = cellOf(lo, sqName);
   const cx = lo.bx + file * lo.cs + lo.cs * 0.82;
   const cy = lo.by + row * lo.cs + lo.cs * 0.18;
   const r = lo.cs * 0.30 * (scale == null ? 1 : scale);
@@ -80,9 +85,7 @@ function drawEndFx(ctx, lo, ea, glowSq) {
 }
 
 function centerOf(lo, sqName) {
-  const file = sqName.charCodeAt(0) - 97;
-  const rank = Number(sqName[1]);
-  const row = 8 - rank;
+  const { file, row } = cellOf(lo, sqName);
   return { x: lo.bx + file * lo.cs + lo.cs / 2, y: lo.by + row * lo.cs + lo.cs / 2 };
 }
 
@@ -119,8 +122,7 @@ function drawSquares(ctx, lo, theme, highlight) {
   }
   if (highlight) {
     for (const [sqName, col] of highlight) {
-      const file = sqName.charCodeAt(0) - 97;
-      const row = 8 - Number(sqName[1]);
+      const { file, row } = cellOf(lo, sqName);
       ctx.fillStyle = col;
       ctx.fillRect(lo.bx + file * lo.cs, lo.by + row * lo.cs, lo.cs, lo.cs);
     }
@@ -133,11 +135,11 @@ function drawCoords(ctx, lo, theme) {
   ctx.textBaseline = 'alphabetic';
   for (let f = 0; f < 8; f++) {
     ctx.textAlign = 'left';
-    ctx.fillText(String.fromCharCode(97 + f), lo.bx + f * lo.cs + 6, lo.by + lo.size - 8);
+    ctx.fillText(String.fromCharCode(97 + (lo.flip ? 7 - f : f)), lo.bx + f * lo.cs + 6, lo.by + lo.size - 8);
   }
   for (let r = 0; r < 8; r++) {
     ctx.textAlign = 'right';
-    ctx.fillText(String(8 - r), lo.bx + lo.size - 8, lo.by + r * lo.cs + lo.cs * 0.22);
+    ctx.fillText(String(lo.flip ? r + 1 : 8 - r), lo.bx + lo.size - 8, lo.by + r * lo.cs + lo.cs * 0.22);
   }
   ctx.textAlign = 'left';
 }
@@ -219,7 +221,7 @@ function drawBoard3D(ctx, position, theme, opts, lo, P) {
   }
   if (opts.highlight) {
     for (const [sqName, col] of opts.highlight) {
-      const file = sqName.charCodeAt(0) - 97, row = 8 - Number(sqName[1]);
+      const { file, row } = cellOf(lo, sqName);
       const x = lo.bx + file * lo.cs, y = lo.by + row * lo.cs;
       quad(ctx, P, x, y, x + lo.cs, y + lo.cs);
       ctx.fillStyle = col; ctx.fill();
@@ -254,7 +256,8 @@ function drawBoard3D(ctx, position, theme, opts, lo, P) {
 
   const skipFrom = opts.move ? opts.move.from : null;
   const captureSq = opts.move && opts.move.progress < 1 ? opts.move.to : null;
-  for (let i = 0; i < 64; i++) {          // rank 8 first: far pieces behind near ones
+  for (let k = 0; k < 64; k++) {          // far rank first: far pieces behind near ones
+    const i = lo.flip ? 63 - k : k;
     const p = position[i];
     if (!p) continue;
     const sqName = String.fromCharCode(97 + (i % 8)) + (8 - (i >> 3));
@@ -351,7 +354,8 @@ function drawBoard(ctx, position, theme, opts) {
   const skipFrom = opts.move ? opts.move.from : null;
   const captureSq = opts.move && opts.move.progress < 1 ? opts.move.to : null;
 
-  for (let i = 0; i < 64; i++) {
+  for (let k = 0; k < 64; k++) {
+    const i = lo.flip ? 63 - k : k;
     const p = position[i];
     if (!p) continue;
     const sqName = String.fromCharCode(97 + (i % 8)) + (8 - (i >> 3));
