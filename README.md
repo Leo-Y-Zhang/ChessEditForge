@@ -33,7 +33,7 @@ Use its Docker workflow to gather cues, finish the audio, and verify the copied 
 ## Everything you can run without rendering a video
 
 ```bash
-npm test                    # 395 tests, about 11s
+npm test                    # 433 tests, about 11s (31 caption-fit checks skip without the render fonts)
 npm run build               # rebuild dist/chess-edit.html from src/
 CHESS_EDITS_DIR=./out node batch.js none   # captions, sounds, scripts and INDEX.md
 ```
