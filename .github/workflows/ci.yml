@@ -35,6 +35,12 @@ jobs:
       - run: npm ci
       - name: Test
         run: npm test 2>&1 | tee test-output.txt; exit ${PIPESTATUS[0]}
+      # Both committed players fell weeks behind src/ with nothing to say so.
+      - name: The committed players are what src/ builds
+        run: |
+          npm run build
+          node build.js --edit=immortal
+          git diff --exit-code --stat -- dist
       # The caption-fit checks need Impact, Bahnschrift and Segoe UI, which a
       # Linux runner does not have, so they skip themselves rather than measure
       # in a substituted typeface. That is correct, but a green tick must not be
