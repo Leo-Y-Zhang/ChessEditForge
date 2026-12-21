@@ -46,16 +46,16 @@ renders no video at all, which is how you refresh the copy after editing it.
 `npm test` is the whole gate: the SAN engine replayed against known games (every
 move checked for legality, check and mate signs included), the
 storyboard timings, the audio-collision rules, the catalogue's shape, and the
-caption widths. The 30 caption-fit checks skip themselves where the display
-fonts are missing, so a green run on Linux reads **365 passed, 30 skipped** —
+caption widths. The 31 caption-fit checks skip themselves where the display
+fonts are missing, so a green run on Linux reads **402 passed, 31 skipped** —
 CI prints a warning saying exactly that, because a green tick there must not be
 read as "the captions were checked".
 
 `dist/chess-edit.html` is committed and opens straight from `file://` — no
 server, no network, no install — so you can watch an edit play and export it
 from the browser without touching the Node renderer. `npm run build`
-regenerates it byte-for-byte from `src/`; `node build.js --edit=<id>` builds a
-different edit's player.
+regenerates it byte-for-byte from `src/`, and CI fails if the committed file is
+anything else; `node build.js --edit=<id>` builds a different edit's player.
 
 ### One dependency that is not in `package.json`
 
