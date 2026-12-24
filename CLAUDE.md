@@ -25,11 +25,11 @@ logical space; `src/renderer.js` scales it up (RENDER_SCALE).
   respected historical figures.
 
 ## "complete this" / "add <game>" protocol (routine sessions)
-1. Read `docs/SESSION_HANDOFF.md`; do exactly the NEXT steps listed there.
+1. Read the last commits (`git log -5`) for where the work stands.
 2. Adding a new edit:
    - `src/game_<id>.js` — verified SAN move list. Fact-check the game
      (players, year, venue, moves, result) against **two reputable sources**
-     before writing. If sources disagree, stop and flag it in the handoff.
+     before writing. If sources disagree, stop and say so.
    - `src/edits.js` — one entry: theme, game, `def` (intro, montage ply window
      with `keyPlies` [1-3 big montage moves — extra hold; badged plies hold
      longest of all],
@@ -46,8 +46,8 @@ logical space; `src/renderer.js` scales it up (RENDER_SCALE).
 3. **Verify before claiming done:** `npm test` all green AND
    `node tools/probe.js` prints `ALL n COMPLETE`.
 4. Commit locally with a **plain-ASCII** message (no backticks, apostrophes,
-   or parens imbalance). Update `docs/SESSION_HANDOFF.md` (what changed +
-   exact next step).
+   or parens imbalance). Its body says what changed and
+   the exact next step.
 
 ## Full catalogue re-render (after any visual/tempo change)
 **STRICTLY ONE render process at a time** — a single 1440x2560@60 render
