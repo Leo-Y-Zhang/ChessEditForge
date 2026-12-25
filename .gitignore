@@ -4,3 +4,8 @@ node_modules/
 dist/*.mp4
 dist/keyframes*/
 out/
+# output of finish/
+/rendered/
+/finished/
+/cues.json
+*.mp4
