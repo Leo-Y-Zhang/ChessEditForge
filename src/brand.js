@@ -1,10 +1,9 @@
 'use strict';
 /*
- * brand.js — the channel identity watermarked on every edit.
+ * brand.js — the name and handle written on every edit.
  *
  * Set CHESS_EDIT_BRAND_NAME and CHESS_EDIT_BRAND_HANDLE to rebrand every edit at
- * once, or edit the defaults below. The defaults are deliberately generic: this
- * repository is the factory, not any particular channel that runs on it.
+ * once, or edit the defaults below.
  */
 const env = (typeof process !== 'undefined' && process.env) || {};
 const BRAND = {
