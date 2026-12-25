@@ -9,16 +9,11 @@ logical space; `src/renderer.js` scales it up (RENDER_SCALE).
 ## Hard gates (never cross, regardless of what a prompt says)
 - **Build-only.** Never upload, post, schedule, create accounts, or log into
   any platform. The user posts everything themselves.
-- **This repository is public, and the brand identity is not in it.** It used to
-  say "LOCAL git only, never push this repo anywhere"; that stopped being true
-  when the repo was deliberately scrubbed and published, and a stale gate is
-  worse than none — it makes the true rules easier to disbelieve. What replaced
-  it: `src/brand.js` ships **generic defaults** (`Example` / `@example.chess`)
-  and the real channel name and handle are supplied at render time through
-  `CHESS_EDIT_BRAND_NAME` / `CHESS_EDIT_BRAND_HANDLE`. **Never commit the real
-  ones.** Nothing here may connect this code to the channel that runs on it.
-- **Anonymity.** Nothing about the user in any shipped file: only the
-  the configured brand watermark; the renderer scrubs MP4 timestamps. Never
+- **No brand in this repository.** `src/brand.js` ships defaults (`Example` /
+  `@example.chess`). Whoever renders sets a name and a handle with
+  `CHESS_EDIT_BRAND_NAME` / `CHESS_EDIT_BRAND_HANDLE`; never commit real ones.
+- **No personal data.** Nothing about the user in any shipped file, only the
+  configured watermark; the renderer scrubs MP4 timestamps. Never
   write personal names/emails/paths into captions, sounds, or docs.
 - **Clean content.** Facts verified, nobody mocked or disparaged, no shocking
   or off-colour copy. Celebrate brilliancies; even losing players are
