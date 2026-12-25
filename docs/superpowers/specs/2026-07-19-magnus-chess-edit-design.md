@@ -9,7 +9,7 @@ Produce a **vertical (1080×1920) cinematic "character edit" of Magnus Carlsen**
 a Better Call Saul TikTok character edit (dramatic captions + build + beat-drop), that the user can
 **export to a real video file and post to TikTok** with zero installs and zero copyright risk.
 
-The reference (a BCS edit by @blanco_editor) could not be viewed directly. We rebuild the *format and
+The reference (a Better Call Saul edit) could not be viewed directly. We rebuild the *format and
 feeling* — not any specific footage/music — for chess, with fully original, clearable assets.
 
 Non-goals (v1): audio bundling, multiple templates, a full chess engine, uploading/publishing.
@@ -21,7 +21,7 @@ Non-goals (v1): audio bundling, multiple templates, a full chess engine, uploadi
 - **Truthful captions.** Any stat shown must be verified (see research task). Verify-then-claim.
 - **Runs on a locked-down Windows PC.** Deliverable must open in an existing browser (no installs,
   no admin). Final artifact is a single self-contained HTML file the user double-clicks.
-- **Faceless-channel launch gate respected.** Build/prep only. No account creation, no upload.
+- **It only makes files.** No account creation, no upload.
 
 ## 3. Concept (locked)
 
@@ -114,5 +114,4 @@ sound inside the TikTok app (licensed + algorithm boost) and align the drop to 1
 ## 12. Reuse note
 
 Because player/game/copy live in data (`game.js`, `captions.js` config, `theme.js`), producing a second
-edit (different player, different game, different palette) is a data change, not a rewrite — directly
-useful for the faceless-channel plan.
+edit (different player, different game, different palette) is a data change, not a rewrite.
