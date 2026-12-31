@@ -109,8 +109,8 @@ async function renderEdit(editId, opts) {
       kfIdx++;
     }
     if (opts.progress !== false && f % 60 === 0) {
-      const rss = (process.memoryUsage().rss / 1e9).toFixed(1);
-      process.stdout.write(`\r  frame ${f}/${frames} (rss ${rss}G)`);
+      const rss = Math.round(process.memoryUsage().rss / 1e6);
+      process.stdout.write(`\r  frame ${f}/${frames} (rss ${rss} MB)`);
     }
   }
   enc.finalize();
