@@ -45,9 +45,8 @@ logical space; `src/renderer.js` scales it up (RENDER_SCALE).
    the exact next step.
 
 ## Full catalogue re-render (after any visual/tempo change)
-**STRICTLY ONE render process at a time** — a single 1440x2560@60 render
-parks ~10GB RSS on this 16GB box; two in parallel get OS-killed (learned
-2026-07-20). Use a sequential per-id loop so each edit gets a fresh node
+**ONE render process at a time** — a single 1440x2560@60 render holds about
+0.6GB RSS (it was ~10GB until 2026-12-31) and keeps the processor busy. Use a sequential per-id loop so each edit gets a fresh node
 process (memory fully released between renders), with a retry:
 ```
 for id in <ids...>; do node rerender.js "$id" || node rerender.js "$id"; done

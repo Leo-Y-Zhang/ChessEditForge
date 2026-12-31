@@ -51,19 +51,22 @@ function makeNoise(createCanvasFn, size) {
   return cv;
 }
 
+// One pattern for each noise canvas. Drawing the tiles with drawImage made
+// @napi-rs/canvas keep a copy of the canvas for each of them: 12 MB a frame.
+const patterns = new WeakMap();
+
 function drawGrain(ctx, noise, theme, frame, alpha) {
   if (!noise) return;
+  if (!patterns.has(noise)) patterns.set(noise, ctx.createPattern(noise, 'repeat'));
   const size = noise.width;
   const ox = (frame * 57) % size;
   const oy = (frame * 131) % size;
   ctx.save();
   ctx.globalAlpha = alpha == null ? 0.06 : alpha;
   ctx.globalCompositeOperation = 'overlay';
-  for (let x = -ox; x < theme.W; x += size) {
-    for (let y = -oy; y < theme.H; y += size) {
-      ctx.drawImage(noise, x, y);
-    }
-  }
+  ctx.translate(-ox, -oy);
+  ctx.fillStyle = patterns.get(noise);
+  ctx.fillRect(ox, oy, theme.W, theme.H);
   ctx.restore();
 }
 

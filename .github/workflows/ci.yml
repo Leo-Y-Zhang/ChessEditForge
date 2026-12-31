@@ -11,11 +11,10 @@ permissions:
   contents: read
 
 jobs:
-  # The suite only. Rendering is deliberately absent: a single 1440x2560@60
-  # render parks about ten gigabytes and the repository's own house rules allow
-  # exactly one render process at a time, which is not a thing to do on a shared
-  # runner. Everything here is pure computation over the storyboard and the
-  # move list.
+  # The suite only. One test renders the shortest edit at a tenth of the size,
+  # to see that a whole video comes out and that the memory stays bounded. No
+  # render at full size: that takes minutes to an hour. Everything else is pure
+  # computation over the storyboard and the move list.
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 15

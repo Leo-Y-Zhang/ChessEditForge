@@ -18,22 +18,23 @@ CHESS_EDITS_DIR=./out node batch.js fools    # somewhere else, one edit
 ```
 
 Rendering is the expensive part, and it is strictly sequential: **one render
-process at a time**, because two 1440x2560 renders in parallel get OS-killed.
+process at a time**, because a render keeps the processor busy.
 The catalogue is 31 edits of 18–30s each — 47,060 frames — so an argument-less
 `node batch.js` is a job to leave running for hours. Start with a single id.
-Peak resident memory is measured in gigabytes and is not really about the
-output size: a quarter-scale render still peaked near 3.5GB here, so
-`CHESS_RENDER_SCALE` buys you a smaller video, not a smaller footprint. With
+A render at full size holds about 0.6 GB of memory from start to end, and one at
+a tenth of the size about 0.4 GB. It used to grow with every frame, to about ten;
+`test/render.test.js` renders a whole video and fails if that comes back. For a
+quick look, `CHESS_RENDER_SCALE=0.25` makes a small video in a fraction of the time. With
 `CHESS_EDITS_DIR` unset the folders go to `~/iCloudDrive/Chess Edits`, which is
 probably not where you want them if you are not the person this was built for.
 
 [`finish/`](finish/README.md) adds timed voiceover and an original procedural score to silent edits.
 Use its Docker workflow to gather cues, finish the audio, and verify the copied picture.
 
-## Everything you can run without rendering a video
+## Everything you can run without a long render
 
 ```bash
-npm test                    # 433 tests, about 11s (31 caption-fit checks skip without the render fonts)
+npm test                    # 435 tests, about a minute (31 caption-fit checks skip without the render fonts)
 npm run build               # rebuild dist/chess-edit.html from src/
 CHESS_EDITS_DIR=./out node batch.js none   # captions, sounds, scripts and INDEX.md
 ```
@@ -46,8 +47,9 @@ renders no video at all, which is how you refresh the copy after editing it.
 `npm test` is the whole gate: the SAN engine replayed against known games (every
 move checked for legality, check and mate signs included), the
 storyboard timings, the audio-collision rules, the catalogue's shape, and the
-caption widths. The 31 caption-fit checks skip themselves where the display
-fonts are missing, so a green run on Linux reads **402 passed, 31 skipped** —
+caption widths. One test renders the shortest edit at a tenth of the size, opens the
+MP4 and watches the memory. The 31 caption-fit checks skip themselves where the display
+fonts are missing, so a green run on Linux reads **404 passed, 31 skipped** —
 CI prints a warning saying exactly that, because a green tick there must not be
 read as "the captions were checked".
 
