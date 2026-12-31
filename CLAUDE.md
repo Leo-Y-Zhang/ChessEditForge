@@ -24,7 +24,8 @@ logical space; `src/renderer.js` scales it up (RENDER_SCALE).
 2. Adding a new edit:
    - `src/game_<id>.js` — verified SAN move list. Fact-check the game
      (players, year, venue, moves, result) against **two reputable sources**
-     before writing. If sources disagree, stop and say so.
+     before writing. If sources disagree, stop and say so. Put the second one into
+     `test/second-copy.pgn` with its address first (`test/second-copy.test.js` compares).
    - `src/edits.js` — one entry: theme, game, `def` (intro, montage ply window
      with `keyPlies` [1-3 big montage moves — extra hold; badged plies hold
      longest of all],
