@@ -52,7 +52,9 @@ function times(buf) {
     assert.ok(!r.exceptionDetails, JSON.stringify(r.exceptionDetails));
     return r.result.value;
   };
-  await run("new Promise((done) => { const look = () => (document.readyState === 'complete' && document.getElementById('status').textContent.startsWith('ready') ? done() : setTimeout(look, 50)); look(); })");
+  while (!await run("(document.getElementById('status') || {}).textContent?.startsWith('ready') || false").catch(() => false)) {
+    await new Promise((done) => setTimeout(done, 100));   // the tab is blank at first
+  }
   // for comparison: what the browser's own recorder writes
   const raw = Buffer.from(await run(`new Promise((done) => {
     const rec = new MediaRecorder(document.getElementById('stage').captureStream(30), { mimeType: 'video/mp4' }), parts = [];

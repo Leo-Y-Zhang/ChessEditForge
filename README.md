@@ -24,7 +24,7 @@ CHESS_EDITS_DIR=./out node batch.js fools    # somewhere else, one edit
 
 Rendering is the expensive part, and it is strictly sequential: **one render
 process at a time**, because a render keeps the processor busy.
-The catalogue is 31 edits of 18–30s each — 47,060 frames — so an argument-less
+The catalogue is 31 edits of 18–30s each — 47,058 frames — so an argument-less
 `node batch.js` is a job to leave running for hours. Start with a single id.
 A render at full size holds about 0.6 GB of memory, and one at a tenth of the size
 about 0.1 GB, from the first second to the last. It used to grow with every frame, to
