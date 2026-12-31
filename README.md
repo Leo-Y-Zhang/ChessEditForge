@@ -160,6 +160,7 @@ export. `chess.js` (SAN engine) · `engine.js` (timeline) · `pieces.js`/`board.
 
 All copy original; games are the real, verified moves (facts, not copyrightable);
 no photos/clips/music of anyone; nothing is uploaded — it only makes the files.
-Two boards go on after the real game had ended, to the mate that everybody knows: Kieseritzky
-said that he resigned the Immortal Game at move 20, and von Bardeleben walked out at Hastings.
-The end cards say so.
+Three boards go on after the real game had ended, to the mate that everybody knows: Kieseritzky
+said that he resigned the Immortal Game at move 20, Tartakower gave up against Réti at move 10 as
+the game was printed in 1910, and von Bardeleben walked out at Hastings. The end cards say so.
+Whether Bannerjee let Cochrane give the mate on the board, the sources do not agree.

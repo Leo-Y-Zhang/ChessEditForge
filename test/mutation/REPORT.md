@@ -36,7 +36,7 @@ The two survivors are equivalent mutants:
 
 - `engine.js:29` `caption-or-to-and`: a time outside a caption's interval
   already gets opacity 0 and is skipped by the next check.
-- `renderer.js:26` `scrub-skip-eight-byte-box`: the only difference is an
+- `renderer.js:26` (now `mp4.js`) `scrub-skip-eight-byte-box`: the only difference is an
   empty 8-byte box ending exactly at the end of the file, which holds no
   timestamps to scrub either way.
 
@@ -47,8 +47,8 @@ The two survivors are equivalent mutants:
 | castling validates home pieces, rights, every empty square and every king-path square | `chess.js:211` home-square check weakened; `:217` start square not checked for attack |
 | en passant needs the correct rank, enemy pawn and immediate history | `chess.js:177` rank ignored |
 | SAN requires exactly one candidate | `chess.js:273` ambiguous SAN accepted |
-| MP4 scrub zeros both timestamp widths while preserving flags and other fields | `renderer.js:25` scrub skipped; `:38` wrong version branch |
-| MP4 scrub preserves video payload even when it contains timestamp tag bytes | `renderer.js:36` scrub runs past the `moov` box into the video |
+| MP4 scrub zeros both timestamp widths while preserving flags and other fields | `renderer.js:25` (now `mp4.js`) scrub skipped; `:38` wrong version branch |
+| MP4 scrub preserves video payload even when it contains timestamp tag bytes | `renderer.js:36` (now `mp4.js`) scrub runs past the `moov` box into the video |
 | bridge shows each intervening ply and settles at its exact end | `scene.js:66-67` bridge boundaries |
 | a bridge that starts at time zero still gets its BRIDGE cut | `script.js:130` `bridgeStart` tested for truthiness |
 | `test_wav_clips_overload_instead_of_wrapping_signed_pcm` | `music.py:369` clipping skipped (loud audio would wrap around) |

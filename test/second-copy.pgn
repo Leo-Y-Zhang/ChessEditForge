@@ -82,7 +82,7 @@ Ra7 43. Rd5 Rc7 44. Qd2 Qf6 45. Rf5 Qh4 46. Rc1 Ra7 47. Qxf4 Ra2+ 48. Kh1 Qf2 49
 [Catalogue "game_reti"]
 
 1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Nf6 5. Qd3 e5 6. dxe5 Qa5+ 7. Bd2 Qxe5 8. O-O-O Nxe4 9. Qd8+
-Kxd8 10. Bg5+ Kc7 11. Bd8# 1-0
+Kxd8 10. Bg5+ 1-0
 
 [Event "Casual game"]
 [Site "London"]
@@ -186,7 +186,7 @@ Bxc3 18. bxc3 Qxc3 19. Rxd5 Nd4 20. Qh5 Ref8 21. Re5 Rh6 22. Qg5 Rxh3 23. Rc5 Qg
 [White "Georg Rotlewi"]
 [Black "Akiba Rubinstein"]
 [Result "0-1"]
-[Source "https://github.com/jcarolus/android-chess/blob/master/assets/great-games.pgn (MIT)"]
+[Source "https://github.com/jcarolus/android-chess/blob/01e127a3929b34b70b2e9913b3eceb6a55e5c1db/assets/great-games.pgn (MIT)"]
 [Catalogue "game_rubinstein"]
 
 1. d4 d5 2. Nf3 e6 3. e3 c5 4. c4 Nc6 5. Nc3 Nf6 6. dxc5 Bxc5 7. a3 a6 8. b4 Bd6 9. Bb2 O-O 10. Qd2
@@ -200,7 +200,7 @@ Rac8 19. e5 Bb6+ 20. Kh1 Ng4 21. Be4 Qh4 22. g3 Rxc3 23. gxh4 Rd2 24. Qxd2 Bxe4+
 [White "Mikhail Tal"]
 [Black "Georgi Tringov"]
 [Result "1-0"]
-[Source "https://github.com/frankkopp/FrankyUCIChessEngine/blob/master/UnusedBooks/PNG_Openings/classics.pgn (MIT)"]
+[Source "https://github.com/frankkopp/FrankyUCIChessEngine/blob/5c5abecb967730a759f03c6402e81d821e9dcfde/UnusedBooks/PNG_Openings/classics.pgn (MIT)"]
 [Catalogue "game_tal"]
 
 1. e4 g6 2. d4 Bg7 3. Nc3 d6 4. Nf3 c6 5. Bg5 Qb6 6. Qd2 Qxb2 7. Rb1 Qa3 8. Bc4 Qa5 9. O-O e6
@@ -214,7 +214,7 @@ Rac8 19. e5 Bb6+ 20. Kh1 Ng4 21. Be4 Qh4 22. g3 Rxc3 23. gxh4 Rd2 24. Qxd2 Bxe4+
 [White "Wilhelm Steinitz"]
 [Black "Curt von Bardeleben"]
 [Result "1-0"]
-[Source "https://github.com/jcarolus/android-chess/blob/master/assets/great-games.pgn (MIT)"]
+[Source "https://github.com/jcarolus/android-chess/blob/01e127a3929b34b70b2e9913b3eceb6a55e5c1db/assets/great-games.pgn (MIT)"]
 [Catalogue "game_steinitz"]
 
 1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d4 exd4 6. cxd4 Bb4+ 7. Nc3 d5 8. exd5 Nxd5 9. O-O Be6
@@ -243,7 +243,7 @@ Ba6 11. Ba3 Re8 12. Qd2 e5 13. dxe5 Nxe5 14. Rfd1 Nd3 15. Qc2 Nxf2 16. Kxf2 Ng4+
 [White "Henry Bird"]
 [Black "Paul Morphy"]
 [Result "0-1"]
-[Source "https://github.com/frankkopp/FrankyUCIChessEngine/blob/master/UnusedBooks/PNG_Openings/classics.pgn (MIT)"]
+[Source "https://github.com/frankkopp/FrankyUCIChessEngine/blob/5c5abecb967730a759f03c6402e81d821e9dcfde/UnusedBooks/PNG_Openings/classics.pgn (MIT)"]
 [Catalogue "game_morphybird"]
 
 1. e4 e5 2. Nf3 d6 3. d4 f5 4. Nc3 fxe4 5. Nxe4 d5 6. Ng3 e4 7. Ne5 Nf6 8. Bg5 Bd6 9. Nh5 O-O
@@ -346,7 +346,7 @@ Rfd8 26. Qg4+ Kf8 27. fxe5 Bg7 28. e6 Rb7 29. Qg6 f6 30. Rxf6+ Bxf6 31. Qxf6+ Ke
 [White "Rashid Nezhmetdinov"]
 [Black "Oleg Chernikov"]
 [Result "1-0"]
-[Source "https://github.com/kevinludwig/athena/blob/master/pgns/nezhmetdinov_chernikov_1962.pgn (MIT)"]
+[Source "https://github.com/kevinludwig/athena/blob/b44a137acf09b58787e6e821abe640052cb11c15/pgns/nezhmetdinov_chernikov_1962.pgn (MIT)"]
 [Catalogue "game_nezhmetdinov"]
 
 1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 g6 5. Nc3 Bg7 6. Be3 Nf6 7. Bc4 O-O 8. Bb3 Ng4 9. Qxg4 Nxd4
@@ -376,7 +376,7 @@ Rfd8 26. Qg4+ Kf8 27. fxe5 Bg7 28. e6 Rb7 29. Qg6 f6 30. Rxf6+ Bxf6 31. Qxf6+ Ke
 [White "Nigel Short"]
 [Black "Jan Timman"]
 [Result "1-0"]
-[Source "https://github.com/jcarolus/android-chess/blob/master/assets/great-games.pgn (MIT)"]
+[Source "https://github.com/jcarolus/android-chess/blob/01e127a3929b34b70b2e9913b3eceb6a55e5c1db/assets/great-games.pgn (MIT)"]
 [Catalogue "game_shortwalk"]
 
 1. e4 Nf6 2. e5 Nd5 3. d4 d6 4. Nf3 g6 5. Bc4 Nb6 6. Bb3 Bg7 7. Qe2 Nc6 8. O-O O-O 9. h3 a5 10. a4

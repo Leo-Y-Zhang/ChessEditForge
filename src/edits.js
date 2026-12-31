@@ -141,7 +141,7 @@ module.exports = {
       backupSearch: 'slay eternxlkz',
       sync: 'first hard hit on the Qd8+ queen sacrifice, ride it to the mate',
     },
-    caption: "One quiet move… then he sacrificed his queen and mated in 11. Réti's 'Sucker Punch', 1910. ♟️ #chess #chesstok #checkmate #brilliant",
+    caption: "One quiet move… then he sacrificed his queen: mate on move 11, whatever the king does. Réti's 'Sucker Punch', 1910. ♟️ #chess #chesstok #checkmate #brilliant",
     def: {
       coldPiece: 'Q', accent: '#6cc3e8', duration: 17,
       intro: { kicker: 'VIENNA · 1910', white: 'RICHARD RÉTI', black: 'S. TARTAKOWER', note: 'they called it the sucker punch' },
@@ -151,7 +151,7 @@ module.exports = {
       tension: 'take it. you lose.',
       drop: { fromPly: 16, toPly: 20, line: 'the QUEEN.', mateKingSq: 'c7', glowSq: 'd8', focusSq: 'c7' },
       badges: [{ ply: 16, sq: 'd8', type: 'brilliant', dur: 1.1 }, { ply: 20, sq: 'd8', type: 'mate' }],
-      finishKicker: "Réti's Mate  —  an 11-move miniature", factKicker: 'checkmate on the eleventh move',
+      finishKicker: "Réti's Mate  —  an 11-move miniature", factKicker: 'the 1910 report: he resigned at move 10',
       outro: { title: "RÉTI'S MATE", tag: 'the sucker punch.' },
     },
   },

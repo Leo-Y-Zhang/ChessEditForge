@@ -18,7 +18,7 @@ const GAMES = new Map(fs.readFileSync(path.join(__dirname, 'second-copy.pgn'), '
 }));
 
 // The board goes on after the real game had ended. The end card has to say so.
-const PLAYED_ON = { immortal: /resigned at move 20/, steinitz: /walked out/ };
+const PLAYED_ON = { immortal: /resigned at move 20/, reti: /resigned at move 10/, steinitz: /walked out/ };
 // Years in the story of Bobby Fischer that are not the year of the game.
 const OTHER_YEARS = { fischer: ['1943', '2008', '1972'] };
 
