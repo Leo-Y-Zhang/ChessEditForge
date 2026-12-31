@@ -73,7 +73,10 @@
       await new Promise((res) => play(res));   // play exactly once
       rec.stop();
       await stopped;
-      const blob = new Blob(chunks, { type: mime.split(';')[0] || 'video/webm' });
+      const type = mime.split(';')[0] || 'video/webm';
+      let blob = new Blob(chunks, { type });
+      // the recorder writes the second of the recording into an MP4
+      if (ext === 'mp4') blob = new Blob([CEF.mp4.scrubMp4(new Uint8Array(await blob.arrayBuffer()))], { type });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url; a.download = SLUG + '.' + ext;

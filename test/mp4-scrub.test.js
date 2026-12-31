@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const scrubMp4 = require('../test/helpers/load-private.js')('src/renderer.js', 'scrubMp4');
+const { scrubMp4 } = require('../src/mp4.js');
 
 function box(type, payload = Buffer.alloc(0)) {
   const header = Buffer.alloc(8);

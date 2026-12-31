@@ -40,7 +40,7 @@
 <script>
 
 /* ---- edit definition ---- */
-;(function(){var g=(typeof window!=='undefined'?window:globalThis);g.CEF=g.CEF||{};g.CEF.def={"coldPiece":"K","accent":"#e8b64a","duration":19,"intro":{"kicker":"WORLD CHAMPIONSHIP · 2016","white":"MAGNUS CARLSEN","black":"SERGEY KARJAKIN","note":"the world title on the line"},"context":"Carlsen – Karjakin  ·  2016","montage":{"fromPly":56,"toPly":71,"keyPlies":[57,64,68]},"bridgeLine":"the suffocation begins…","beats":["world No. 1 for 15 years.","125 games unbeaten.","he doesn't beat you.","he suffocates you."],"tension":"one move.","drop":{"fromPly":98,"toPly":98,"line":"the queen.","mateKingSq":"h7","glowSq":"h6","focusSq":"h6","settleHighlight":["c1","c8"]},"badges":[{"ply":98,"sq":"h6","type":"brilliant"}],"finishKicker":"50. Qh6+  —  a queen sacrifice","factKicker":"world champion · five times","outro":{"title":"MAGNUS CARLSEN","tag":"the machine with a pulse."}};g.CEF.editSlug="magnus-carlsen";})();
+;(function(){var g=(typeof window!=='undefined'?window:globalThis);g.CEF=g.CEF||{};g.CEF.def={"coldPiece":"K","accent":"#e8b64a","duration":19,"intro":{"kicker":"WORLD CHAMPIONSHIP · 2016","white":"MAGNUS CARLSEN","black":"SERGEY KARJAKIN","note":"the world title on the line"},"context":"Carlsen – Karjakin  ·  2016","montage":{"fromPly":56,"toPly":71,"keyPlies":[57,64,68]},"bridgeLine":"the suffocation begins…","beats":["world No. 1 for 15 years.","125 games unbeaten.","he doesn't beat you.","he suffocates you."],"tension":"one move.","drop":{"fromPly":98,"toPly":98,"line":"the queen.","endWord":"RESIGNS","glowSq":"h6","focusSq":"h6","settleHighlight":["c1","c8"]},"badges":[{"ply":98,"sq":"h6","type":"brilliant"}],"finishKicker":"50. Qh6+  —  Karjakin resigns","factKicker":"world champion · five times","outro":{"title":"MAGNUS CARLSEN","tag":"the machine with a pulse."}};g.CEF.editSlug="magnus-carlsen";})();
 
 /* ---- theme.js ---- */
 ;(function(){
@@ -1989,6 +1989,42 @@ else { (typeof window !== 'undefined' ? window : globalThis).CEF =
 
 })();
 
+/* ---- mp4.js ---- */
+;(function(){
+'use strict';
+/*
+ * mp4.js — zero the creation and modification times in a finished MP4, so the file
+ * does not say when it was made. Used by the renderer and by the player page.
+ * Confined to the moov box: the pictures (mdat) are never touched.
+ */
+function scrubMp4(bytes) {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const type = (o) => String.fromCharCode(bytes[o], bytes[o + 1], bytes[o + 2], bytes[o + 3]);
+  // find the top-level moov box
+  let o = 0, start = -1, end = bytes.length;
+  while (o + 8 <= bytes.length) {
+    const size = view.getUint32(o);
+    if (type(o + 4) === 'moov') { start = o + 8; if (size > 1) end = Math.min(end, o + size); break; }
+    if (size < 8) break;
+    o += size;
+  }
+  if (start < 0) return bytes;
+  for (let i = start; i + 8 <= end; i++) {
+    if (!['mvhd', 'tkhd', 'mdhd'].includes(type(i))) continue;
+    // version 0 holds two times of 4 bytes behind version and flags, version 1 two of 8
+    const width = { 0: 8, 1: 16 }[bytes[i + 4]];
+    if (width) bytes.fill(0, i + 8, Math.min(i + 8 + width, end));
+  }
+  return bytes;
+}
+
+const API = { scrubMp4 };
+if (typeof module !== 'undefined' && module.exports) module.exports = API;
+else { (typeof window !== 'undefined' ? window : globalThis).CEF =
+  Object.assign((typeof window !== 'undefined' ? window : globalThis).CEF || {}, { mp4: API }); }
+
+})();
+
 /* ---- browser.js ---- */
 ;(function(){
 'use strict';
@@ -2066,7 +2102,10 @@ else { (typeof window !== 'undefined' ? window : globalThis).CEF =
       await new Promise((res) => play(res));   // play exactly once
       rec.stop();
       await stopped;
-      const blob = new Blob(chunks, { type: mime.split(';')[0] || 'video/webm' });
+      const type = mime.split(';')[0] || 'video/webm';
+      let blob = new Blob(chunks, { type });
+      // the recorder writes the second of the recording into an MP4
+      if (ext === 'mp4') blob = new Blob([CEF.mp4.scrubMp4(new Uint8Array(await blob.arrayBuffer()))], { type });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url; a.download = SLUG + '.' + ext;

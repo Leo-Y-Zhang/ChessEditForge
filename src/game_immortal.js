@@ -7,8 +7,9 @@
  * forces mate: 23.Be7# — with only a bishop and two knights left.
  *
  * Move list verified against Wikipedia, chess.com and ChessBase. Registers as
- * CEF.game. (Historical note: Kieseritzky likely resigned into the forced mate;
- * the final position is a genuine forced checkmate.)
+ * CEF.game. Kieseritzky, who published the game, said that he resigned after
+ * 20.Ke2. Moves 20...Na6 to 23.Be7# are the finish that every book prints; the
+ * end card says so.
  */
 const GAME = {
   title: 'THE IMMORTAL GAME',

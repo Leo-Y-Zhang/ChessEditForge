@@ -16,32 +16,7 @@ const brand = require('./brand.js');
 const storygen = require('./storygen.js');
 const EDITS = require('./edits.js');
 const fonts = require('./fonts.js');
-
-// Zero the creation/modification timestamps inside the moov box so the exported
-// file carries NO metadata about when/where it was made. Confined to moov (never
-// touches the mdat video payload) to avoid corrupting the stream.
-function scrubMp4(buf) {
-  // find the top-level moov box
-  let o = 0, moovStart = -1, moovEnd = buf.length;
-  while (o + 8 <= buf.length) {
-    const size = buf.readUInt32BE(o);
-    const type = buf.toString('latin1', o + 4, o + 8);
-    if (type === 'moov') { moovStart = o + 8; moovEnd = size > 1 ? o + size : buf.length; break; }
-    if (size < 8) break;
-    o += size;
-  }
-  if (moovStart < 0) return buf;
-  for (const tag of ['mvhd', 'tkhd', 'mdhd']) {
-    let i = moovStart;
-    while ((i = buf.indexOf(tag, i)) !== -1 && i < moovEnd) {
-      const ver = buf[i + 4];
-      if (ver === 0) { buf.writeUInt32BE(0, i + 8); buf.writeUInt32BE(0, i + 12); }
-      else if (ver === 1) { buf.writeUInt32BE(0, i + 8); buf.writeUInt32BE(0, i + 12); buf.writeUInt32BE(0, i + 16); buf.writeUInt32BE(0, i + 20); }
-      i += 4;
-    }
-  }
-  return buf;
-}
+const { scrubMp4 } = require('./mp4.js');
 
 // Output resolution = theme layout (1080x1920) x RENDER_SCALE. The whole frame
 // is vector-drawn, so upscaling the canvas transform yields true extra detail

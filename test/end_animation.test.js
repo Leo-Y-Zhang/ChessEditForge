@@ -18,7 +18,7 @@ function build(id) {
 // The end-of-edit animation: a checkmate topples the mated king (violent),
 // a resignation topples the LOSING king (soft) and dims to a spotlight.
 test('checkmate edit topples the mated king with rising progress', () => {
-  const { cfg, positions, moves } = build('magnus'); // ends in mate, mateKingSq set
+  const { cfg, positions, moves } = build('immortal'); // ends in mate, mateKingSq set
   const start = cfg.dropAt + cfg.dropDur;
   const early = scene.computeBoardState(start + 0.02, cfg, positions, moves, theme);
   const mid = scene.computeBoardState(start + 0.3, cfg, positions, moves, theme);

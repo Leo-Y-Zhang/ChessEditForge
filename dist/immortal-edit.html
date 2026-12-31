@@ -40,7 +40,7 @@
 <script>
 
 /* ---- edit definition ---- */
-;(function(){var g=(typeof window!=='undefined'?window:globalThis);g.CEF=g.CEF||{};g.CEF.def={"coldPiece":"B","accent":"#e6b03e","duration":18,"intro":{"kicker":"LONDON · 1851","white":"ADOLF ANDERSSEN","black":"LIONEL KIESERITZKY","note":"a friendly game that became legend"},"context":"Anderssen – Kieseritzky  ·  1851","montage":{"fromPly":20,"toPly":41,"keyPlies":[21,34,37]},"beats":["he threw away a bishop.","then a rook.","then the other rook."],"tension":"almost nothing left.","drop":{"fromPly":42,"toPly":44,"line":"and his QUEEN.","mateKingSq":"d8","glowSq":"e7","focusSq":"e6"},"badges":[{"ply":42,"sq":"f6","type":"brilliant"},{"ply":44,"sq":"e7","type":"mate"}],"finishKicker":"23. Be7#  —  mate with a bishop","factKicker":"down a queen, both rooks & a bishop","outro":{"title":"THE IMMORTAL GAME","tag":"some moves never die."}};g.CEF.editSlug="immortal-game";})();
+;(function(){var g=(typeof window!=='undefined'?window:globalThis);g.CEF=g.CEF||{};g.CEF.def={"coldPiece":"B","accent":"#e6b03e","duration":18,"intro":{"kicker":"LONDON · 1851","white":"ADOLF ANDERSSEN","black":"LIONEL KIESERITZKY","note":"a friendly game that became legend"},"context":"Anderssen – Kieseritzky  ·  1851","montage":{"fromPly":20,"toPly":41,"keyPlies":[21,34,37]},"beats":["he threw away a bishop.","then a rook.","then the other rook."],"tension":"almost nothing left.","drop":{"fromPly":42,"toPly":44,"line":"and his QUEEN.","mateKingSq":"d8","glowSq":"e7","focusSq":"e6"},"badges":[{"ply":42,"sq":"f6","type":"brilliant"},{"ply":44,"sq":"e7","type":"mate"}],"finishKicker":"23. Be7#  —  mate with a bishop","factKicker":"Kieseritzky said he resigned at move 20","outro":{"title":"THE IMMORTAL GAME","tag":"some moves never die."}};g.CEF.editSlug="immortal-game";})();
 
 /* ---- theme_immortal.js ---- */
 ;(function(){
@@ -526,8 +526,9 @@ else { (typeof window !== 'undefined' ? window : globalThis).CEF =
  * forces mate: 23.Be7# — with only a bishop and two knights left.
  *
  * Move list verified against Wikipedia, chess.com and ChessBase. Registers as
- * CEF.game. (Historical note: Kieseritzky likely resigned into the forced mate;
- * the final position is a genuine forced checkmate.)
+ * CEF.game. Kieseritzky, who published the game, said that he resigned after
+ * 20.Ke2. Moves 20...Na6 to 23.Be7# are the finish that every book prints; the
+ * end card says so.
  */
 const GAME = {
   title: 'THE IMMORTAL GAME',
@@ -1983,6 +1984,42 @@ else { (typeof window !== 'undefined' ? window : globalThis).CEF =
 
 })();
 
+/* ---- mp4.js ---- */
+;(function(){
+'use strict';
+/*
+ * mp4.js — zero the creation and modification times in a finished MP4, so the file
+ * does not say when it was made. Used by the renderer and by the player page.
+ * Confined to the moov box: the pictures (mdat) are never touched.
+ */
+function scrubMp4(bytes) {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const type = (o) => String.fromCharCode(bytes[o], bytes[o + 1], bytes[o + 2], bytes[o + 3]);
+  // find the top-level moov box
+  let o = 0, start = -1, end = bytes.length;
+  while (o + 8 <= bytes.length) {
+    const size = view.getUint32(o);
+    if (type(o + 4) === 'moov') { start = o + 8; if (size > 1) end = Math.min(end, o + size); break; }
+    if (size < 8) break;
+    o += size;
+  }
+  if (start < 0) return bytes;
+  for (let i = start; i + 8 <= end; i++) {
+    if (!['mvhd', 'tkhd', 'mdhd'].includes(type(i))) continue;
+    // version 0 holds two times of 4 bytes behind version and flags, version 1 two of 8
+    const width = { 0: 8, 1: 16 }[bytes[i + 4]];
+    if (width) bytes.fill(0, i + 8, Math.min(i + 8 + width, end));
+  }
+  return bytes;
+}
+
+const API = { scrubMp4 };
+if (typeof module !== 'undefined' && module.exports) module.exports = API;
+else { (typeof window !== 'undefined' ? window : globalThis).CEF =
+  Object.assign((typeof window !== 'undefined' ? window : globalThis).CEF || {}, { mp4: API }); }
+
+})();
+
 /* ---- browser.js ---- */
 ;(function(){
 'use strict';
@@ -2060,7 +2097,10 @@ else { (typeof window !== 'undefined' ? window : globalThis).CEF =
       await new Promise((res) => play(res));   // play exactly once
       rec.stop();
       await stopped;
-      const blob = new Blob(chunks, { type: mime.split(';')[0] || 'video/webm' });
+      const type = mime.split(';')[0] || 'video/webm';
+      let blob = new Blob(chunks, { type });
+      // the recorder writes the second of the recording into an MP4
+      if (ext === 'mp4') blob = new Blob([CEF.mp4.scrubMp4(new Uint8Array(await blob.arrayBuffer()))], { type });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url; a.download = SLUG + '.' + ext;
