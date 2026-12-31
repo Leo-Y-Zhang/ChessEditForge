@@ -21,10 +21,10 @@ Rendering is the expensive part, and it is strictly sequential: **one render
 process at a time**, because a render keeps the processor busy.
 The catalogue is 31 edits of 18–30s each — 47,060 frames — so an argument-less
 `node batch.js` is a job to leave running for hours. Start with a single id.
-A render at full size holds about 0.6 GB of memory from start to end, and one at
-a tenth of the size about 0.4 GB. It used to grow with every frame, to about ten;
-`test/render.test.js` renders a whole video and fails if that comes back. For a
-quick look, `CHESS_RENDER_SCALE=0.25` makes a small video in a fraction of the time. With
+A render at full size holds about 0.6 GB of memory, and one at a tenth of the size
+about 0.1 GB, from the first second to the last. It used to grow with every frame, to
+about ten; `test/render.test.js` makes a whole small video and fails if the end holds
+more than the beginning. For a quick look, `CHESS_RENDER_SCALE=0.25` makes a small video in a fraction of the time. With
 `CHESS_EDITS_DIR` unset the folders go to `~/iCloudDrive/Chess Edits`, which is
 probably not where you want them if you are not the person this was built for.
 
@@ -34,7 +34,7 @@ Use its Docker workflow to gather cues, finish the audio, and verify the copied 
 ## Everything you can run without a long render
 
 ```bash
-npm test                    # 435 tests, about a minute (31 caption-fit checks skip without the render fonts)
+npm test                    # 434 tests, less than a minute (31 caption-fit checks skip without the render fonts)
 npm run build               # rebuild dist/chess-edit.html from src/
 CHESS_EDITS_DIR=./out node batch.js none   # captions, sounds, scripts and INDEX.md
 ```
@@ -49,7 +49,7 @@ move checked for legality, check and mate signs included), the
 storyboard timings, the audio-collision rules, the catalogue's shape, and the
 caption widths. One test renders the shortest edit at a tenth of the size, opens the
 MP4 and watches the memory. The 31 caption-fit checks skip themselves where the display
-fonts are missing, so a green run on Linux reads **404 passed, 31 skipped** —
+fonts are missing, so a green run on Linux reads **403 passed, 31 skipped** —
 CI prints a warning saying exactly that, because a green tick there must not be
 read as "the captions were checked".
 

@@ -94,6 +94,10 @@ async function renderEdit(editId, opts) {
   const t0 = Date.now();
   for (let f = 0; f < frames; f++) {
     const t = f / fps;
+    // @napi-rs/canvas keeps a copy of every image drawn (12 MB a frame for the grain)
+    // and a little of everything else until the canvas is reset. drawFrame paints the
+    // whole frame, so nothing is missed.
+    ctx.reset();
     // all drawing code works in the 1080x1920 logical space; the transform
     // maps it onto the (possibly larger) real canvas
     ctx.setTransform(S, 0, 0, S, 0, 0);

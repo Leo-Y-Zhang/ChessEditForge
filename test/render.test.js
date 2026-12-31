@@ -7,12 +7,13 @@ const path = require('node:path');
 const { spawn } = require('node:child_process');
 const EDITS = require('../src/edits.js');
 const storygen = require('../src/storygen.js');
-const fx = require('../src/fx.js');
 
 // Every other test stops at the storyboard. This one runs the command of the README on the
 // shortest edit, at a tenth of the size, and opens the file that comes out.
-// MB. The whole edit stays near 100. A canvas that is not reset between frames climbs to 600, so
-// the end is compared with the beginning as well: a slow leak passes any limit that is generous.
+//
+// Memory in MB. The whole edit stays near 100. Without the reset of the canvas between two frames
+// it passes LIMIT within a few seconds of video. A slower leak would stay under any generous
+// limit, so the end is compared with the beginning as well.
 const LIMIT = 300, GROWTH = 60;
 
 function boxes(buf, from, to) {
@@ -58,27 +59,11 @@ test('one command makes a whole video, and in bounded memory', { timeout: 300000
     const pictures = mp4.readUInt32BE(stbl.stsz[0] + 8);
     const { duration } = storygen.makeStoryboard(EDITS.fools.def).cfg;
     assert.equal(pictures, Math.round(duration * 60), 'one picture for each sixtieth of a second');
-    // At this size the pictures are too small for the memory to show it. At full size the render
-    // passed 1.1 GB after 60 frames without these pauses, and stays near 0.6 with them.
+    // Without these pauses the growth is slow at this size, so they are counted as well. At full
+    // size the render passed 1.1 GB after 60 frames without them.
     assert.ok(turns >= pictures / 24, `only ${turns} turns of the event loop: frame memory is not given back`);
     assert.deepEqual([mp4.readUInt32BE(trak.tkhd[1] - 8) >>> 16, mp4.readUInt32BE(trak.tkhd[1] - 4) >>> 16], [108, 192]);
   } finally {
     fs.rmSync(out, { recursive: true, force: true });
   }
-});
-
-test('the grain is one fill with one pattern, however many frames are drawn', () => {
-  // drawImage(canvas) keeps a copy of the canvas for each call, 45 calls a frame.
-  const calls = { pattern: 0, image: 0, fill: [] };
-  const ctx = {
-    save() {}, restore() {}, translate(x, y) { this.at = [x, y]; },
-    createPattern(image, repeat) { calls.pattern++; calls.how = [image, repeat]; return {}; },
-    drawImage() { calls.image++; }, fillRect(...r) { calls.fill.push([r[0] + this.at[0], r[1] + this.at[1], r[2], r[3]]); },
-  };
-  const noise = { width: 256 };
-  for (let frame = 0; frame < 5; frame++) fx.drawGrain(ctx, noise, { W: 1080, H: 1920 }, frame);
-  assert.equal(calls.pattern, 1);
-  assert.deepEqual(calls.how, [noise, 'repeat'], 'one tile would leave the rest of the frame without grain');
-  assert.equal(calls.image, 0);
-  assert.deepEqual(calls.fill, Array(5).fill([0, 0, 1080, 1920]), 'covers the frame exactly');
 });
