@@ -37,7 +37,8 @@ function times(buf) {
   const waiting = new Map(), download = new Promise((done) => { saved = done; });
   ws.onmessage = ({ data }) => {
     const m = JSON.parse(data);
-    if (m.id) waiting.get(m.id)(m);
+    const answered = waiting.get(m.id);
+    if (typeof answered === 'function') answered(m);
     else if (m.method === 'Browser.downloadProgress' && m.params.state === 'completed') saved();
   };
   const send = (method, params, sessionId) => new Promise((done, fail) => {
