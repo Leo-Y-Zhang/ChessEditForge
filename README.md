@@ -1,9 +1,9 @@
 # ChessEditForge — chess edit factory
 
-[![Five moments of one edit: the title card, the moves, the tension, the queen sacrifice, and the card that says Karjakin resigns](docs/magnus.jpg)](dist/chess-edit.html)
+[![Five moments of one edit: the title card, the moves, the tension, the queen sacrifice, and the card that says Karjakin resigns](docs/magnus.jpg)](https://leo-y-zhang.github.io/ChessEditForge/dist/chess-edit.html)
 
-Five moments of one 27-second edit, drawn by the renderer in this repository. To watch it move, download
-[`dist/chess-edit.html`](dist/chess-edit.html) and open it in a browser: one file, nothing to install.
+Five moments of one 27-second edit, drawn by the renderer in this repository. [Watch it move](https://leo-y-zhang.github.io/ChessEditForge/dist/chess-edit.html),
+or download [`dist/chess-edit.html`](dist/chess-edit.html) and open it in a browser: one file, nothing to install.
 
 A generator that pumps out cinematic, vertical (9:16) **chess edits for TikTok**,
 rendered to real `.mp4` files entirely on your machine (one `npm install`, no
