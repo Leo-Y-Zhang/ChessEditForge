@@ -2,7 +2,7 @@
 
 [![Five moments of one edit: the title card, the moves, the tension, the queen sacrifice, and the card that says Karjakin resigns](docs/magnus.jpg)](dist/chess-edit.html)
 
-Five moments of one 21-second edit, drawn by the renderer in this repository. To watch it move, download
+Five moments of one 27-second edit, drawn by the renderer in this repository. To watch it move, download
 [`dist/chess-edit.html`](dist/chess-edit.html) and open it in a browser: one file, nothing to install.
 
 A generator that pumps out cinematic, vertical (9:16) **chess edits for TikTok**,
@@ -161,5 +161,5 @@ export. `chess.js` (SAN engine) · `engine.js` (timeline) · `pieces.js`/`board.
 All copy original; games are the real, verified moves (facts, not copyrightable);
 no photos/clips/music of anyone; nothing is uploaded — it only makes the files.
 Two boards go on after the real game had ended, to the mate that everybody knows: Kieseritzky
-wrote that he resigned the Immortal Game at move 20, and von Bardeleben walked out at Hastings.
+said that he resigned the Immortal Game at move 20, and von Bardeleben walked out at Hastings.
 The end cards say so.
