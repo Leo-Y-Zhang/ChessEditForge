@@ -69,13 +69,13 @@ add(scene, 'bridge-count-off-by-one', 'cfg.bridgeToPly - cfg.bridgeFromPly + 1',
 add(scene, 'drop-slot-strict-boundary', 't >= s.start', 't > s.start');
 add(scene, 'drop-end-inclusive', 't < cfg.dropAt + cfg.dropDur', 't <= cfg.dropAt + cfg.dropDur');
 
-const renderer = 'src/renderer.js';
-add(renderer, 'scrub-return-early', 'let o = 0, moovStart = -1', 'return buf; let o = 0, moovStart = -1');
-add(renderer, 'scrub-skip-eight-byte-box', 'o + 8 <= buf.length', 'o + 8 < buf.length');
-add(renderer, 'scrub-ignore-moov-boundary', 'i < moovEnd', 'true');
-add(renderer, 'scrub-v0-wrong-version', 'if (ver === 0)', 'if (ver === 2)');
-add(renderer, 'scrub-v1-wrong-version', 'else if (ver === 1)', 'else if (ver === 2)');
-add(renderer, 'scrub-v1-wrong-offset', 'buf.writeUInt32BE(0, i + 20)', 'buf.writeUInt32BE(0, i + 24)');
+const mp4 = 'src/mp4.js';
+add(mp4, 'scrub-return-early', 'let o = 0, start = -1', 'return bytes; let o = 0, start = -1');
+add(mp4, 'scrub-skip-eight-byte-box', 'o + 8 <= bytes.length', 'o + 8 < bytes.length');
+add(mp4, 'scrub-ignore-moov-boundary', 'if (size > 1) end = Math.min(end, o + size);', '');
+add(mp4, 'scrub-v0-wrong-version', '0: 8', '2: 8');
+add(mp4, 'scrub-v1-wrong-version', '1: 16', '2: 16');
+add(mp4, 'scrub-v1-wrong-offset', '1: 16', '1: 12');
 
 const music = 'finish/music.py';
 add(music, 'timeline-unknown-kind', 'kind not in KINDS or not math.isfinite(t)', 'False or not math.isfinite(t)');

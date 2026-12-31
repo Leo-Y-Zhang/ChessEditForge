@@ -40,6 +40,8 @@ jobs:
           npm run build
           node build.js --edit=immortal
           git diff --exit-code --stat -- dist
+      - name: The page saves a video without the time
+        run: node test/helpers/save-from-page.js
       # The caption-fit checks need Impact, Bahnschrift and Segoe UI, which a
       # Linux runner does not have, so they skip themselves rather than measure
       # in a substituted typeface. That is correct, but a green tick must not be

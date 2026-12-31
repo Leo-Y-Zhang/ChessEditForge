@@ -18,6 +18,9 @@ const SLUG = path.basename(EDIT.out, '.mp4');
 
 const anchor = { href: '', download: '', click() {}, remove() {} };
 const status = { textContent: '' };
+let saved = null;   // the file that the page hands to the browser
+// ftyp, moov with one mvhd (version 0, made at 0xE0000000), mdat
+const RECORDED = Buffer.from('00000010667479706d70343200000000' + '000000246d6f6f76' + '0000001c6d766864' + '00000000e0000000e0000000000003e800000000' + '0000000c6d64617401020304', 'hex');
 const exportBtn = { disabled: false, addEventListener(evt, fn) { this.handler = fn; } };
 
 function installDom() {
@@ -34,6 +37,7 @@ function installDom() {
       storygen,
       scene: require('../src/scene.js'),
       brand: require('../src/brand.js'),
+      mp4: require('../src/mp4.js'),
       def: EDIT.def,
       // build.js injects this alongside CEF.def
       editSlug: SLUG,
@@ -46,11 +50,12 @@ function installDom() {
     getElementById: (id) => els[id],
     createElement: (tag) => (tag === 'a' ? anchor : createCanvas(1, 1)),
   };
-  global.URL = { createObjectURL: () => 'blob:test', revokeObjectURL() {} };
+  global.URL = { createObjectURL: (blob) => { saved = blob; return 'blob:test'; }, revokeObjectURL() {} };
   global.MediaRecorder = class {
     static isTypeSupported() { return true; }
     start() {}
-    stop() { if (this.onstop) this.onstop(); }
+    // as Chrome does it: the header with the time comes first, the pictures follow
+    stop() { for (const c of [RECORDED.subarray(0, 40), RECORDED.subarray(40)]) this.ondataavailable({ data: new Blob([c]) }); this.onstop(); }
   };
   // the player asks for one animation frame at a time; hand it a clock far
   // enough ahead that a single callback plays the whole edit
@@ -90,4 +95,12 @@ test('the browser player reports this edit\'s own drop time', async () => {
   const dropAt = Math.round(storygen.makeStoryboard(EDIT.def).cfg.dropAt);
   assert.match(msg, new RegExp('drop hits at ' + dropAt + 's'),
     `the saved message should say ${dropAt}s, the storyboard's drop (got "${msg}")`);
+});
+
+test('an exported MP4 does not say when it was recorded', async () => {
+  await runExport();
+  const file = Buffer.from(await saved.arrayBuffer());
+  const clean = Buffer.from(RECORDED);
+  clean.fill(0, 36, 44);   // creation and modification time; nothing else may change
+  assert.deepEqual(file, clean);
 });

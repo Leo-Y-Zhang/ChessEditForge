@@ -25,7 +25,7 @@ if (!edit) { console.error('unknown edit:', editId, '- known:', Object.keys(EDIT
 // storygen from the injected edit definition (CEF.def).
 const MODULES = [
   edit.theme, 'engine', 'chess', edit.game, 'pieces',
-  'board', 'captions', 'fx', 'brand', 'storygen', 'scene', 'browser',
+  'board', 'captions', 'fx', 'brand', 'storygen', 'scene', 'mp4', 'browser',
 ];
 
 // inject the edit definition so the browser can build the storyboard via storygen
