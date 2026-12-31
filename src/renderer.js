@@ -94,23 +94,27 @@ async function renderEdit(editId, opts) {
   const t0 = Date.now();
   for (let f = 0; f < frames; f++) {
     const t = f / fps;
+    // @napi-rs/canvas keeps a copy of every image drawn (12 MB a frame for the grain)
+    // and a little of everything else until the canvas is reset. drawFrame paints the
+    // whole frame, so nothing is missed.
+    ctx.reset();
     // all drawing code works in the 1080x1920 logical space; the transform
     // maps it onto the (possibly larger) real canvas
     ctx.setTransform(S, 0, 0, S, 0, 0);
     scene.drawFrame(ctx, t, deps);
     const img = ctx.getImageData(0, 0, CW, CH);
     enc.addFrameRgba(img.data);
-    // each frame leaves an ~CWxCHx4 buffer behind; without frequent GC the
-    // process balloons to many GB and risks an OS kill (run via --expose-gc)
-    if (global.gc && f % 24 === 0) global.gc();
+    // each frame leaves a CWxCHx4 buffer behind (run via --expose-gc). Collecting
+    // is not enough: the native memory goes back in the next turn of the event loop
+    if (global.gc && f % 24 === 0) { global.gc(); await new Promise(setImmediate); }
     if (keyframes && kfIdx < kfTimes.length && t >= kfTimes[kfIdx]) {
       fs.writeFileSync(path.join(kfDir, `t${kfTimes[kfIdx].toFixed(2)}.png`),
         Buffer.from(canvas.toBuffer('image/png')));
       kfIdx++;
     }
     if (opts.progress !== false && f % 60 === 0) {
-      const rss = (process.memoryUsage().rss / 1e9).toFixed(1);
-      process.stdout.write(`\r  frame ${f}/${frames} (rss ${rss}G)`);
+      const rss = Math.round(process.memoryUsage().rss / 1e6);
+      process.stdout.write(`\r  frame ${f}/${frames} (rss ${rss} MB)`);
     }
   }
   enc.finalize();

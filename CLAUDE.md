@@ -45,16 +45,15 @@ logical space; `src/renderer.js` scales it up (RENDER_SCALE).
    the exact next step.
 
 ## Full catalogue re-render (after any visual/tempo change)
-**STRICTLY ONE render process at a time** — a single 1440x2560@60 render
-parks ~10GB RSS on this 16GB box; two in parallel get OS-killed (learned
-2026-07-20). Use a sequential per-id loop so each edit gets a fresh node
+**ONE render process at a time** — a single 1440x2560@60 render holds about
+0.6GB RSS from start to end (it grew to ~10GB until 2026-12-31) and keeps the processor busy. Use a sequential per-id loop so each edit gets a fresh node
 process (memory fully released between renders), with a retry:
 ```
 for id in <ids...>; do node rerender.js "$id" || node rerender.js "$id"; done
 node tools/probe.js         # completeness gate — must be ALL COMPLETE
 ```
 rerender.js/batch.js/render.js re-exec themselves with --expose-gc (the
-renderer GCs every 24 frames; without it the process balloons and dies).
+renderer GCs every 24 frames; without it the process grows by one picture a frame and dies).
 `node batch.js <unknown-id>` refreshes every folder's caption/sound/narration/cuts txt
 and INDEX.md without rendering any video.
 

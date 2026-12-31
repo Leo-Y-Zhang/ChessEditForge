@@ -1,10 +1,10 @@
 'use strict';
 /* MP4-only re-render to existing Day folders (no caption/sound/INDEX writes).
- * RUN ONE AT A TIME: a single 1440p render parks ~10GB RSS; two in parallel
- * get OS-killed (see CLAUDE.md render law).
+ * RUN ONE AT A TIME: a render keeps the processor busy and holds about 0.6 GB
+ * (see CLAUDE.md, "Full catalogue re-render").
  * Usage: node rerender.js <id> [<id> ...] */
-// renders churn one big pixel buffer per frame; without --expose-gc the process
-// balloons to ~10GB and the OS may kill it, so re-exec with the flag if needed
+// each frame leaves a big pixel buffer behind and src/renderer.js can only collect
+// it with --expose-gc, so re-exec with the flag if needed
 if (typeof global.gc !== 'function') {
   const r = require('child_process').spawnSync(
     process.execPath, ['--expose-gc', __filename, ...process.argv.slice(2)], { stdio: 'inherit' });
